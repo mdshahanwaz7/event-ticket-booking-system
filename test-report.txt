@@ -1,0 +1,139 @@
+﻿EVENT TICKET BOOKING SYSTEM - TEST REPORT
+Generated: 2026-12-12 05.32.47
+
+========== BACKEND TESTS (TAP) ==========
+
+> backend@1.0.0 test
+> node --test
+
+Γùç injected env (18) from .env
+Γùç injected env (0) from .env
+Γû╢ Authentication API
+  Γû╢ POST /api/auth/register
+    Γ£ö should reject an invalid email (39.0679ms)
+    Γ£ö should reject a weak password (5.9858ms)
+    Γ£ö should reject missing registration fields (5.7307ms)
+    Γ£ö should register a user successfully (662.4891ms)
+    Γ£ö should reject duplicate email registration (258.9164ms)
+  Γ£ö POST /api/auth/register (973.5388ms)
+  Γû╢ POST /api/auth/login
+    Γ£ö should reject missing login credentials (5.0205ms)
+    Γ£ö should log in successfully and return a valid JWT (316.3567ms)
+    Γ£ö should reject an incorrect password (258.4569ms)
+    Γ£ö should reject an unregistered email (6.1271ms)
+  Γ£ö POST /api/auth/login (586.5187ms)
+Γ£ö Authentication API (1560.46ms)
+Γùç injected env (18) from .env
+Γùç injected env (0) from .env
+Γû╢ Bookings API
+  Γû╢ Authentication
+    Γ£ö should reject booking without a token (33.2064ms)
+    Γ£ö should reject viewing bookings without a token (8.8121ms)
+  Γ£ö Authentication (42.8422ms)
+  Γû╢ POST /api/events/:id/book
+    Γ£ö should reject zero tickets (6.9863ms)
+    Γ£ö should reject a fractional ticket quantity (5.1683ms)
+    Γ£ö should reject booking more tickets than available seats (11.2167ms)
+    Γ£ö should reject booking for a past event (8.471ms)
+    Γ£ö should create a booking and reduce available seats (16.8909ms)
+  Γ£ö POST /api/events/:id/book (49.5017ms)
+  Γû╢ GET /api/bookings/me
+    Γ£ö should return only the logged-in user's bookings (13.3267ms)
+  Γ£ö GET /api/bookings/me (13.6292ms)
+  Γû╢ POST /api/bookings/:id/cancel
+    Γ£ö should prevent another user from cancelling the booking (10.4226ms)
+    Γ£ö should allow the booking owner to cancel (10.5301ms)
+    Γ£ö should restore the event's available seats after cancellation (0.7737ms)
+    Γ£ö should prevent cancelling the same booking twice (4.9043ms)
+  Γ£ö POST /api/bookings/:id/cancel (27.0427ms)
+  Γû╢ Booking reliability
+    Γ£ö should prevent concurrent bookings from overselling seats (121.3163ms)
+    Γ£ö should prevent concurrent cancellation from restoring seats twice (35.2314ms)
+Create booking error: error: insert or update on table "bookings" violates foreign key constraint "bookings_user_id_fkey"
+    at C:\Users\eshai\event-ticket-booking-system\backend\node_modules\pg\lib\client.js:694:17
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async bookEvent (file:///C:/Users/eshai/event-ticket-booking-system/backend/src/controllers/booking.controller.js:125:31) {
+  length: 255,
+  severity: 'ERROR',
+  code: '23503',
+  detail: 'Key (user_id)=(94) is not present in table "users".',
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: 'public',
+  table: 'bookings',
+  column: undefined,
+  dataType: undefined,
+  constraint: 'bookings_user_id_fkey',
+  file: 'ri_triggers.c',
+  line: '2610',
+  routine: 'ri_ReportViolation'
+}
+    Γ£ö should roll back seat deductions when booking creation fails (13.931ms)
+    Γ£ö should prevent cancellation after an event has started (12.1242ms)
+  Γ£ö Booking reliability (183.1882ms)
+Γ£ö Bookings API (503.3257ms)
+Γùç injected env (18) from .env
+Γùç injected env (0) from .env
+Γû╢ Events API
+  Γû╢ Authentication and authorization
+    Γ£ö should reject event listing without a token (19.1194ms)
+    Γ£ö should reject event creation without a token (20.3192ms)
+    Γ£ö should prevent a normal user from creating events (8.3131ms)
+  Γ£ö Authentication and authorization (48.7816ms)
+  Γû╢ POST /api/events
+    Γ£ö should allow an admin to create an event (11.6675ms)
+    Γ£ö should reject an event with a duplicate event code (8.6684ms)
+    Γ£ö should reject invalid event details (8.6645ms)
+  Γ£ö POST /api/events (29.5935ms)
+  Γû╢ GET /api/events
+    Γ£ö should return upcoming events to an authenticated user (84.5967ms)
+  Γ£ö GET /api/events (84.9495ms)
+  Γû╢ GET /api/events/search
+    Γ£ö should search events by name (10.174ms)
+  Γ£ö GET /api/events/search (10.6651ms)
+  Γû╢ PUT /api/events/:id
+    Γ£ö should allow an admin to update an event (14.7435ms)
+    Γ£ö should prevent a normal user from updating an event (11.1568ms)
+  Γ£ö PUT /api/events/:id (26.5994ms)
+  Γû╢ DELETE /api/events/:id
+    Γ£ö should allow an admin to delete an event (9.654ms)
+  Γ£ö DELETE /api/events/:id (10.0496ms)
+Γ£ö Events API (375.4606ms)
+Γä╣ tests 36
+Γä╣ suites 16
+Γä╣ pass 36
+Γä╣ fail 0
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 2327.1193
+
+========== FRONTEND LINT ==========
+
+> frontend@0.0.0 lint
+> eslint .
+
+
+========== FRONTEND BUILD ==========
+
+> frontend@0.0.0 build
+> vite build
+
+[36mvite v8.4.2 [32mbuilding client environment for production...[36m[39m
+transforming...
+Γ£ô 39 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.45 kB Γöé gzip:  0.29 kB
+dist/assets/index-BTitPfva.css   34.04 kB Γöé gzip:  6.60 kB
+dist/assets/index-BSwzsoT9.js   298.23 kB Γöé gzip: 90.77 kB
+
+[32mΓ£ô built in 238ms[39m
+
+========== EXIT CODE SUMMARY ==========
+Backend tests: 0
+Frontend lint: 0
+Frontend build: 0
