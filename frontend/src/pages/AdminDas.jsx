@@ -45,6 +45,8 @@ export default function AdminDas() {
     const [form, setForm] = useState(initialForm);
 
     const [editingId, setEditingId] = useState(null);
+    const [seatAmounts, setSeatAmounts] = useState({});
+const [addingSeatsId, setAddingSeatsId] = useState(null);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [deletingId, setDeletingId] = useState(null);
@@ -228,6 +230,36 @@ export default function AdminDas() {
             setDeletingId(null);
         }
     }
+    async function handleAddSeats(eventId) {
+    const seats = Number(seatAmounts[eventId]);
+
+    if (!Number.isSafeInteger(seats) || seats <= 0) {
+        setError("Enter a positive whole number of seats.");
+        return;
+    }
+
+    setAddingSeatsId(eventId);
+    setError("");
+    setMessage("");
+
+    try {
+        const response = await adminApi.addSeats(eventId, seats);
+
+        setMessage(response.message || "Seats added successfully.");
+
+        setSeatAmounts(previous => ({
+            ...previous,
+            [eventId]: ""
+        }));
+
+        await loadEvents();
+
+    } catch (err) {
+        setError(err.message);
+    } finally {
+        setAddingSeatsId(null);
+    }
+}
 
     const totalSeats = events.reduce(
         (sum, event) => sum + Number(event.total_seats),
@@ -532,7 +564,31 @@ export default function AdminDas() {
                                         </td>
 
                                         <td className="px-5 py-4">
-                                            <div className="flex gap-2">
+                                            <div className="flex gap-2"><input
+    type="number"
+    min="1"
+    step="1"
+    value={seatAmounts[event.id] ?? ""}
+    onChange={e =>
+        setSeatAmounts(previous => ({
+            ...previous,
+            [event.id]: e.target.value
+        }))
+    }
+    placeholder="Seats"
+    aria-label={`Seats to add for ${event.name}`}
+    className="w-20 rounded-lg border border-slate-200 px-2 py-2 text-xs"
+/>
+
+<button
+    type="button"
+    onClick={() => handleAddSeats(event.id)}
+    disabled={addingSeatsId === event.id}
+    className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
+>
+    {addingSeatsId === event.id ? "Adding..." : "Add Seats"}
+</button>
+
                                                 <button
                                                     onClick={() => handleEdit(event)}
                                                     className="rounded-lg bg-violet-50 px-3 py-2 text-xs font-bold text-violet-700 hover:bg-violet-100"

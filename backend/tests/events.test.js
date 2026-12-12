@@ -191,6 +191,141 @@ describe("Events API", () => {
                 )
             );
         });
+        it("should include events throughout the selected end date", async () => {
+    const eventDay = futureDate.slice(0, 10);
+
+    const response = await request(app)
+        .get("/api/events/search")
+        .query({
+            startDate: eventDay,
+            endDate: eventDay
+        })
+        .set("Authorization", `Bearer ${userToken}`);
+
+    assert.equal(response.status, 200);
+
+    assert.ok(
+        response.body.events.some(
+            event => event.id === eventId
+        )
+    );
+});
+
+    });
+            it("should search events within a date range", async () => {
+            const startDate = new Date(
+                Date.now() + 29 * 24 * 60 * 60 * 1000
+            ).toISOString();
+
+            const endDate = new Date(
+                Date.now() + 31 * 24 * 60 * 60 * 1000
+            ).toISOString();
+
+            const response = await request(app)
+                .get("/api/events/search")
+                .query({ startDate, endDate })
+                .set("Authorization", `Bearer ${userToken}`);
+
+            assert.equal(response.status, 200);
+
+            assert.ok(
+                response.body.events.some(
+                    event => event.id === eventId
+                )
+            );
+        });
+
+        it("should exclude events outside the requested date range", async () => {
+            const startDate = new Date(
+                Date.now() + 31 * 24 * 60 * 60 * 1000
+            ).toISOString();
+
+            const endDate = new Date(
+                Date.now() + 32 * 24 * 60 * 60 * 1000
+            ).toISOString();
+
+            const response = await request(app)
+                .get("/api/events/search")
+                .query({ startDate, endDate })
+                .set("Authorization", `Bearer ${userToken}`);
+
+            assert.equal(response.status, 200);
+
+            assert.ok(
+                !response.body.events.some(
+                    event => event.id === eventId
+                )
+            );
+        });
+
+        it("should search events within a price range", async () => {
+            const response = await request(app)
+                .get("/api/events/search")
+                .query({ minPrice: 900, maxPrice: 1000 })
+                .set("Authorization", `Bearer ${userToken}`);
+
+            assert.equal(response.status, 200);
+
+            assert.ok(
+                response.body.events.some(
+                    event => event.id === eventId
+                )
+            );
+        });
+
+        it("should exclude events outside the requested price range", async () => {
+            const response = await request(app)
+                .get("/api/events/search")
+                .query({ minPrice: 1000 })
+                .set("Authorization", `Bearer ${userToken}`);
+
+            assert.equal(response.status, 200);
+
+            assert.ok(
+                !response.body.events.some(
+                    event => event.id === eventId
+                )
+            );
+        });
+            describe("POST /api/events/:id/add-seats", () => {
+
+        it("should allow an admin to add seats to an event", async () => {
+            const response = await request(app)
+                .post(`/api/events/${eventId}/add-seats`)
+                .set("Authorization", `Bearer ${adminToken}`)
+                .send({ seats: 25 });
+
+            assert.equal(response.status, 200);
+            assert.equal(response.body.success, true);
+
+            const result = await pool.query(
+                `SELECT total_seats, available_seats
+                 FROM events
+                 WHERE id = $1`,
+                [eventId]
+            );
+
+            assert.equal(Number(result.rows[0].total_seats), 125);
+            assert.equal(Number(result.rows[0].available_seats), 125);
+        });
+
+        it("should reject adding zero seats", async () => {
+            const response = await request(app)
+                .post(`/api/events/${eventId}/add-seats`)
+                .set("Authorization", `Bearer ${adminToken}`)
+                .send({ seats: 0 });
+
+            assert.equal(response.status, 400);
+        });
+
+        it("should prevent a normal user from adding seats", async () => {
+            const response = await request(app)
+                .post(`/api/events/${eventId}/add-seats`)
+                .set("Authorization", `Bearer ${userToken}`)
+                .send({ seats: 25 });
+
+            assert.equal(response.status, 403);
+        });
 
     });
 

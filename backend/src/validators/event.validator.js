@@ -45,3 +45,6 @@ export const updateEventSchema = z.object({
 }).strict().refine(data => Object.keys(data).length > 0, {
     message: "At least one field is required"
 });
+export const addSeatsSchema = z.object({
+    seats: z.coerce.number().int().positive()
+}).strict();

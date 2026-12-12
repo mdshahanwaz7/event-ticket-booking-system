@@ -25,7 +25,7 @@ export default function Navbar() {
 
     return (
         <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
-            <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-5 lg:px-8">
+            <div className="flex h-18 w-full items-center justify-between px-4 sm:px-6 lg:px-10 2xl:px-14">
 
                 <Link to="/events" className="flex items-center gap-3">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-600 text-xl font-black text-white shadow-lg shadow-violet-200">

@@ -20,10 +20,14 @@ export default function Events() {
     const [events, setEvents] = useState([]);
 
     const [filters, setFilters] = useState({
-        name: "",
-        category: "",
-        venue: ""
-    });
+    name: "",
+    category: "",
+    venue: "",
+    startDate: "",
+    endDate: "",
+    minPrice: "",
+    maxPrice: ""
+});
 
     const [recentSearches, setRecentSearches] = useState([]);
 
@@ -35,7 +39,9 @@ export default function Events() {
 
     const fetchEvents = useCallback(async (searchFilters = null) => {
         const hasFilters = searchFilters &&
-            Object.values(searchFilters).some(value => value.trim());
+    Object.values(searchFilters).some(
+        value => String(value).trim() !== ""
+    );
 
         return hasFilters
             ? eventApi.searchEvents(searchFilters)
@@ -133,10 +139,14 @@ export default function Events() {
 
     async function clearSearch() {
         const emptyFilters = {
-            name: "",
-            category: "",
-            venue: ""
-        };
+    name: "",
+    category: "",
+    venue: "",
+    startDate: "",
+    endDate: "",
+    minPrice: "",
+    maxPrice: ""
+};
 
         setFilters(emptyFilters);
         setMessage("");
@@ -216,6 +226,68 @@ export default function Events() {
                     </div>
 
                 </form>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+    <label className="block">
+        <span className="mb-2 block text-sm font-semibold text-slate-600">
+            From Date
+        </span>
+        <input
+            type="date"
+            name="startDate"
+            value={filters.startDate}
+            onChange={updateFilter}
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-4 focus:ring-violet-100"
+        />
+    </label>
+
+    <label className="block">
+        <span className="mb-2 block text-sm font-semibold text-slate-600">
+            To Date
+        </span>
+        <input
+            type="date"
+            name="endDate"
+            value={filters.endDate}
+            min={filters.startDate || undefined}
+            onChange={updateFilter}
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-4 focus:ring-violet-100"
+        />
+    </label>
+
+    <label className="block">
+        <span className="mb-2 block text-sm font-semibold text-slate-600">
+            Minimum Price (₹)
+        </span>
+        <input
+            type="number"
+            name="minPrice"
+            min="0"
+            step="0.01"
+            value={filters.minPrice}
+            onChange={updateFilter}
+            placeholder="Minimum price"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-4 focus:ring-violet-100"
+        />
+    </label>
+
+    <label className="block">
+        <span className="mb-2 block text-sm font-semibold text-slate-600">
+            Maximum Price (₹)
+        </span>
+        <input
+            type="number"
+            name="maxPrice"
+            min="0"
+            step="0.01"
+            value={filters.maxPrice}
+            onChange={updateFilter}
+            placeholder="Maximum price"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-4 focus:ring-violet-100"
+        />
+    </label>
+
+</div>
 
                 {/* Recent searches */}
                 {recentSearches.length > 0 && (

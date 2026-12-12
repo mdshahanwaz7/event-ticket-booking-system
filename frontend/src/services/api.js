@@ -140,6 +140,12 @@ export const adminApi = {
             body: eventData
         });
     },
+    addSeats(eventId, seats) {
+    return apiRequest(`/events/${eventId}/add-seats`, {
+        method: "POST",
+        body: { seats }
+    });
+},
 
     deleteEvent(eventId) {
         return apiRequest(`/events/${eventId}`, {

@@ -1,21 +1,38 @@
 ﻿# Event Ticket Booking System - Test Report
 
-## Backend tests
+## Backend Test Results
 
-Command: `npm test -- --test-reporter=tap`
+Command: `npm test`
 
-- Test suites: 16
-- Total tests: 36
-- Passed: 36
-- Failed: 0
+| Metric | Result |
+|---|---:|
+| Test suites | 17 |
+| Total tests | 44 |
+| Passed | 44 |
+| Failed | 0 |
+| Skipped | 0 |
 
-Note: The rollback test deliberately triggers a PostgreSQL foreign-key error to verify transaction rollback. The test passes.
+### Test coverage
 
-## Frontend verification
+- User registration and login
+- Authentication and authorization
+- Event creation, updating and deletion
+- Event search by name, venue and category
+- Date-range and price-range filtering
+- Inclusive end-date filtering
+- Ticket booking and cancellation
+- Seat availability and restoration
+- Admin seat additions
+- Concurrent booking and cancellation
+- Transaction rollback
+
+Note: The rollback test deliberately triggers a PostgreSQL foreign-key violation to verify that booking failures do not leave seat deductions in place. The test passes.
+
+## Frontend Verification
 
 | Command | Result |
 |---|---|
 | `npm run lint` | Passed |
 | `npm run build` | Passed |
 
-Both frontend commands completed with exit code 0.
+The frontend lint and production build completed successfully.
